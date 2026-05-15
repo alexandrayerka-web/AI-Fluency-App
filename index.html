@@ -1,0 +1,336 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  CheckCircle2, 
+  Utensils, 
+  Flame, 
+  BookOpen, 
+  Award, 
+  Coffee, 
+  Star,
+  Zap,
+  Lock,
+  ArrowRight
+} from 'lucide-react';
+
+const App = () => {
+  const [currentDay, setCurrentDay] = useState(1);
+  const [completedDays, setCompletedDays] = useState([1]);
+  const [activeTab, setActiveTab] = useState('lessons'); // 'lessons' | 'dashboard' | 'practice'
+  const [viewedStep, setViewedStep] = useState(0);
+
+  const brandColors = {
+    navy: 'bg-[#000080]',
+    royal: 'bg-[#4169E1]',
+    lightBlue: 'bg-[#E1F5FE]',
+    yellow: 'bg-[#FFD700]',
+    yellowText: 'text-[#FFD700]',
+    navyText: 'text-[#000080]',
+  };
+
+  const curriculum = [
+    {
+      day: 1,
+      title: "The Base Ingredients",
+      subtitle: "The RTF Framework",
+      icon: <Utensils className="w-6 h-6" />,
+      content: [
+        { label: "Role", desc: "The Chef: Who is the AI? (e.g., Veteran Teacher)" },
+        { label: "Task", desc: "The Dish: What are we making? (e.g., 5-question quiz)" },
+        { label: "Format", desc: "The Vibe: Table, Markdown, or Funny Tone?" }
+      ],
+      practice: "Revise a 'basic' prompt using the RTF framework.",
+      beyond: "Plan a 5-day meal prep table for your busy week."
+    },
+    {
+      day: 2,
+      title: "The Spices",
+      subtitle: "Few-Shot Prompting",
+      icon: <Zap className="w-6 h-6" />,
+      content: [
+        { label: "Zero-Shot", desc: "No examples provided." },
+        { label: "Few-Shot", desc: "The Gold Standard: 3-5 examples." },
+        { label: "Mimicry", desc: "Giving the AI a 'Taste Test' of your voice." }
+      ],
+      practice: "Provide 3 examples of your 'Teacher Voice' to draft a parent email.",
+      beyond: "Teach Gemini to write gift ideas based on 3 successful past gifts."
+    },
+    {
+      day: 3,
+      title: "Cooking Logic",
+      subtitle: "Chain-of-Thought",
+      icon: <BookOpen className="w-6 h-6" />,
+      content: [
+        { label: "Logic", desc: "The step-by-step cooking video for the AI's brain." },
+        { label: "Phrase", desc: "Add: 'Let's think step-by-step'." },
+        { label: "Quality", desc: "Reduces 'hallucinations' in complex tasks." }
+      ],
+      practice: "Ask the AI to list 3 student mistakes before creating a rubric.",
+      beyond: "Plan a DIY home project by asking for structural failures first."
+    },
+    {
+      day: 4,
+      title: "Mise en Place",
+      subtitle: "Delimiters & Variables",
+      icon: <CheckCircle2 className="w-6 h-6" />,
+      content: [
+        { label: "Packaging", desc: "Keeping ingredients separate and organized." },
+        { label: "Symbols", desc: "Use triple quotes (\"\"\") to box your data." },
+        { label: "Templates", desc: "Create systems with [VARIABLES]." }
+      ],
+      practice: "Clean up a messy staff meeting transcript using delimiters.",
+      beyond: "Extract ingredients from a long recipe blog by filtering out the 'story'."
+    },
+    {
+      day: 5,
+      title: "Surgical Editing",
+      subtitle: "Iterative Prompting",
+      icon: <ArrowRight className="w-6 h-6" />,
+      content: [
+        { label: "Refining", desc: "Keep the 80% that works, fix the 20% that doesn't." },
+        { label: "Canvas", desc: "Using the side-by-side editing tool in Gemini." },
+        { label: "Efficiency", desc: "Changing one module without a full rewrite." }
+      ],
+      practice: "Generate a syllabus and change ONLY the grading policy.",
+      beyond: "Draft a letter and surgically refine only the tone of the closing."
+    },
+    {
+      day: 6,
+      title: "Heat Control",
+      subtitle: "Temperature & Systems",
+      icon: <Flame className="w-6 h-6" />,
+      content: [
+        { label: "Cold Heat", desc: "Precise, literal. Good for facts/grading." },
+        { label: "High Heat", desc: "Creative, visionary. Good for hooks/stories." },
+        { label: "System", desc: "The permanent 'Soul' vs the 'Task'." }
+      ],
+      practice: "Create a 'Cold' policy vs an 'Inspirational' poster version.",
+      beyond: "Compare a cold budget summary vs an inspirational family trip vision."
+    },
+    {
+      day: 7,
+      title: "The Master Dish",
+      subtitle: "Complex Workflows",
+      icon: <Award className="w-6 h-6" />,
+      content: [
+        { label: "Architect", desc: "The Chef who designs the whole menu." },
+        { label: "Super-Prompt", desc: "One prompt triggers multiple logic steps." },
+        { label: "The Kit", desc: "Hook -> Vocab -> Lab -> Assessment." }
+      ],
+      practice: "Generate a full 'Unit Launch Kit' in 30 seconds.",
+      beyond: "Create a 'Life Admin Workflow' for research, scheduling, and budgeting."
+    }
+  ];
+
+  const handleComplete = (day) => {
+    if (!completedDays.includes(day)) {
+      setCompletedDays([...completedDays, day]);
+    }
+    if (day < 7) {
+      setCurrentDay(day + 1);
+      setViewedStep(0);
+    }
+  };
+
+  const renderDashboard = () => (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <div className={`${brandColors.navy} p-8 rounded-3xl text-white relative overflow-hidden`}>
+        <div className="relative z-10">
+          <h2 className="text-3xl font-bold mb-2">Chef's Dashboard</h2>
+          <p className="opacity-80">Rank: {completedDays.length < 4 ? 'Apprentice Cook' : completedDays.length < 7 ? 'Sous Chef' : 'Executive Master Chef'}</p>
+          <div className="mt-6 w-full bg-blue-900/50 rounded-full h-4 overflow-hidden border border-blue-400/30">
+            <div 
+              className={`${brandColors.yellow} h-full transition-all duration-1000 ease-out`}
+              style={{ width: `${(completedDays.length / 7) * 100}%` }}
+            />
+          </div>
+          <p className="mt-2 text-sm text-yellow-300 font-bold">{completedDays.length}/7 Days Mastered</p>
+        </div>
+        <Utensils className="absolute -right-8 -top-8 w-48 h-48 opacity-10 text-white rotate-12" />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {curriculum.map((item) => {
+          const isCompleted = completedDays.includes(item.day);
+          const isLocked = item.day > Math.max(...completedDays) + 1;
+          
+          return (
+            <div 
+              key={item.day}
+              onClick={() => !isLocked && (setCurrentDay(item.day), setActiveTab('lessons'))}
+              className={`p-5 rounded-2xl border-2 transition-all cursor-pointer hover:shadow-lg ${
+                isCompleted ? 'border-yellow-400 bg-white' : 
+                isLocked ? 'border-gray-200 bg-gray-50 opacity-60' : 
+                'border-[#4169E1] bg-white ring-2 ring-[#4169E1]/10'
+              }`}
+            >
+              <div className="flex justify-between items-start mb-4">
+                <div className={`p-2 rounded-lg ${isCompleted ? 'bg-yellow-100' : 'bg-blue-50'}`}>
+                  {React.cloneElement(item.icon, { className: isCompleted ? 'text-yellow-600' : 'text-[#4169E1]' })}
+                </div>
+                {isCompleted ? <Star className="text-yellow-400 fill-yellow-400 w-5 h-5" /> : isLocked ? <Lock className="text-gray-400 w-5 h-5" /> : null}
+              </div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Day {item.day}</p>
+              <h3 className="text-lg font-bold text-[#000080]">{item.title}</h3>
+              <p className="text-sm text-gray-600">{item.subtitle}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderLesson = () => {
+    const lesson = curriculum[currentDay - 1];
+    return (
+      <div className="max-w-3xl mx-auto animate-in slide-in-from-bottom-4 duration-500">
+        <div className="mb-8 flex items-center justify-between">
+          <button 
+            onClick={() => setActiveTab('dashboard')}
+            className="flex items-center text-gray-500 hover:text-[#000080] transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+            <span>Back to Dashboard</span>
+          </button>
+          <div className="flex gap-1">
+            {curriculum.map((_, i) => (
+              <div key={i} className={`h-1.5 w-6 rounded-full ${i + 1 === currentDay ? brandColors.royal : i + 1 < currentDay ? brandColors.yellow : 'bg-gray-200'}`} />
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+          <div className={`${brandColors.royal} p-8 text-white`}>
+            <div className="flex items-center gap-4 mb-4">
+               <div className="bg-white/20 p-3 rounded-2xl backdrop-blur-sm">
+                {lesson.icon}
+               </div>
+               <div>
+                 <p className="text-sm font-bold uppercase tracking-widest opacity-80">Lesson {currentDay}</p>
+                 <h2 className="text-3xl font-bold">{lesson.title}</h2>
+               </div>
+            </div>
+            <p className="text-lg opacity-90">{lesson.subtitle}</p>
+          </div>
+
+          <div className="p-8">
+            <div className="flex border-b border-gray-100 mb-8 overflow-x-auto no-scrollbar">
+              {['The Recipe', 'Practice', 'Life Skills'].map((label, idx) => (
+                <button
+                  key={label}
+                  onClick={() => setViewedStep(idx)}
+                  className={`px-6 py-4 text-sm font-bold transition-all border-b-2 whitespace-nowrap ${
+                    viewedStep === idx ? 'border-[#4169E1] text-[#4169E1]' : 'border-transparent text-gray-400 hover:text-gray-600'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {viewedStep === 0 && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <p className="text-gray-600 leading-relaxed italic">"Every great prompt needs three base ingredients. Here's how we prep the kitchen..."</p>
+                <div className="grid gap-4">
+                  {lesson.content.map((c, i) => (
+                    <div key={i} className="flex gap-4 p-4 rounded-2xl bg-blue-50 border border-blue-100">
+                      <div className={`${brandColors.royal} text-white w-8 h-8 rounded-full flex items-center justify-center shrink-0 font-bold text-sm`}>
+                        {i + 1}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-[#000080]">{c.label}</h4>
+                        <p className="text-gray-600 text-sm">{c.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {viewedStep === 1 && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <div className={`${brandColors.lightBlue} p-6 rounded-2xl border-l-8 border-[#4169E1]`}>
+                  <h4 className="font-bold text-[#000080] mb-2 flex items-center gap-2">
+                    <Coffee className="w-5 h-5" /> Professional Application
+                  </h4>
+                  <p className="text-gray-700">{lesson.practice}</p>
+                </div>
+                <div className="bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-300 text-center">
+                   <p className="text-gray-500 text-sm mb-4">Paste your prompt results in Gemini to complete this goal!</p>
+                   <button 
+                    onClick={() => handleComplete(currentDay)}
+                    className={`${brandColors.yellow} hover:scale-105 transition-transform px-8 py-3 rounded-full font-bold text-[#000080] shadow-md flex items-center gap-2 mx-auto`}
+                   >
+                     <CheckCircle2 className="w-5 h-5" /> Complete Practice Goal
+                   </button>
+                </div>
+              </div>
+            )}
+
+            {viewedStep === 2 && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <div className="bg-yellow-50 p-6 rounded-2xl border-l-8 border-yellow-400">
+                  <h4 className="font-bold text-yellow-800 mb-2 flex items-center gap-2">
+                    <Award className="w-5 h-5" /> Beyond the Classroom (Optional)
+                  </h4>
+                  <p className="text-yellow-900">{lesson.beyond}</p>
+                </div>
+                <p className="text-center text-sm text-gray-400">Reclaim your personal time by using these skills at home.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] font-sans text-gray-900 p-4 md:p-8">
+      {/* Navbar */}
+      <nav className="max-w-6xl mx-auto flex items-center justify-between mb-12">
+        <div className="flex items-center gap-3">
+          <div className={`${brandColors.navy} p-2.5 rounded-xl`}>
+            <Utensils className="text-white w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-black text-[#000080] tracking-tight">PROMPT CHEF <span className="text-[#4169E1]">ACADEMY</span></h1>
+        </div>
+        <div className="flex items-center gap-6">
+          <button 
+            onClick={() => setActiveTab('dashboard')}
+            className={`font-bold transition-colors ${activeTab === 'dashboard' ? 'text-[#000080]' : 'text-gray-400 hover:text-gray-600'}`}
+          >
+            Kitchen
+          </button>
+          <div className="h-10 w-10 rounded-full border-2 border-yellow-400 flex items-center justify-center bg-white shadow-sm overflow-hidden">
+            <span className="text-xs font-bold text-[#000080]">{completedDays.length}★</span>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content Area */}
+      <main className="max-w-6xl mx-auto pb-20">
+        {activeTab === 'dashboard' ? renderDashboard() : renderLesson()}
+      </main>
+
+      {/* Floating Bottom Nav for Mobile Feel */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white/80 backdrop-blur-md px-6 py-3 rounded-full shadow-2xl border border-gray-100 flex items-center gap-8 z-50">
+        <button onClick={() => setActiveTab('dashboard')} className={`p-2 rounded-xl transition-all ${activeTab === 'dashboard' ? brandColors.royal + ' text-white' : 'text-gray-400'}`}>
+          <Utensils className="w-6 h-6" />
+        </button>
+        <button onClick={() => {setActiveTab('lessons'); setCurrentDay(Math.min(...[Math.max(...completedDays) + 1, 7]))}} className={`p-2 rounded-xl transition-all ${activeTab === 'lessons' ? brandColors.royal + ' text-white' : 'text-gray-400'}`}>
+          <BookOpen className="w-6 h-6" />
+        </button>
+        <div className="h-6 w-[1px] bg-gray-200" />
+        <div className="flex items-center gap-2">
+          <div className="w-12 bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div className={`h-full ${brandColors.yellow}`} style={{ width: `${(completedDays.length / 7) * 100}%` }} />
+          </div>
+          <span className="text-[10px] font-black text-gray-500 uppercase">{Math.round((completedDays.length / 7) * 100)}%</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
